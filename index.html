@@ -426,8 +426,8 @@ function renderTT(){
   const o=OPS[cur];
   chips.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
   tt.innerHTML=`<thead><tr><th>p</th><th>q</th><th>${o.s}</th></tr></thead><tbody>`+ROWS.map(([p,q])=>{
-    const r=o.f(p,q),hl=false;
-    return `<tr class="${hl?'hl':''}"><td class="${B(p)}">${B(p)}</td><td class="${B(q)}">${B(q)}</td><td class="${B(r)}">${B(r)}</td></tr>`}).join('')+'</tbody>';
+    const r=o.f(p,q);
+    return `<tr><td class="${B(p)}">${B(p)}</td><td class="${B(q)}">${B(q)}</td><td class="${B(r)}">${B(r)}</td></tr>`}).join('')+'</tbody>';
   const vals=ROWS.map(([p,q])=>o.f(p,q));
   const cls=vals.every(x=>x)?'tautologia':vals.every(x=>!x)?'contradição':'contingência';
   const L=(v,x)=>v?x:'¬'+x;
