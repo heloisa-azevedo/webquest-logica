@@ -426,7 +426,7 @@ function renderTT(){
   const o=OPS[cur];
   chips.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
   tt.innerHTML=`<thead><tr><th>p</th><th>q</th><th>${o.s}</th></tr></thead><tbody>`+ROWS.map(([p,q])=>{
-    const r=o.f(p,q),hl=fasle.p&&q===S.q;
+    const r=o.f(p,q),hl=false;
     return `<tr class="${hl?'hl':''}"><td class="${B(p)}">${B(p)}</td><td class="${B(q)}">${B(q)}</td><td class="${B(r)}">${B(r)}</td></tr>`}).join('')+'</tbody>';
   const vals=ROWS.map(([p,q])=>o.f(p,q));
   const cls=vals.every(x=>x)?'tautologia':vals.every(x=>!x)?'contradição':'contingência';
@@ -437,6 +437,7 @@ function renderTT(){
   info.innerHTML=`<h4 style="margin:0 0 6px;font-size:18px">${o.n}</h4><p style="margin:0 0 8px">${o.d}</p><p style="margin:0 0 4px"><strong>FND</strong> (linhas V): <span class="mono">${fnd}</span></p><p style="margin:0 0 8px"><strong>FNC</strong> (linhas F): <span class="mono">${fnc}</span></p><p style="margin:0 0 8px">Em Python: <code>${o.py}</code></p><p class="small" style="margin:0">Classificação: ${cls}.</p>`;
 }
 function render(){renderTT()}
+render();
 
 /* vídeos: para trocar um vídeo, mude o id (o código depois de youtu.be/ ou de v=) */
 const V=[
