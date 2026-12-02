@@ -29,7 +29,7 @@ pre{background:var(--soft);border:1px solid var(--line);padding:14px 16px;overfl
 .top{border-top:10px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px) 0;font-size:14px;color:var(--mut)}
 .top b{color:var(--ink);font-stretch:112%}
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero>div{max-width:820px}
 .hero p.lead{font-size:18px;max-width:52ch;margin:18px 0 22px}
 .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut);border-top:3px solid var(--ink);padding-top:12px}
 .meta b{color:var(--ink);display:block}
@@ -118,14 +118,6 @@ footer{border-top:10px solid var(--ink);font-size:14px;color:var(--mut)}
       <div><b>E-mail:</b>heloisa.cezario@aluno.cps.sp.gov.br</div>
     </div>
   </div>
-  <figure class="board" style="margin:0">
-    <div class="fig"><svg id="circ" viewBox="0 0 440 310" role="img" aria-label="Circuito com as entradas p e q ligadas a três portas lógicas: E, OU e não-p OU q. As lâmpadas mostram o resultado de cada porta."></svg></div>
-    <div class="sw">
-      <button id="bp" aria-pressed="true">p = <span>V</span></button>
-      <button id="bq" aria-pressed="false">q = <span>F</span></button>
-      <span class="hint">Ligue e desligue as chaves.</span>
-    </div>
-  </figure>
 </div></header>
 
 <nav class="scroll" aria-label="Seções">
@@ -196,7 +188,7 @@ footer{border-top:10px solid var(--ink);font-size:14px;color:var(--mut)}
     <tr><td class="mono">p ↓ q</td><td>Flecha de Peirce (NOR)</td><td>nem p, nem q</td><td>V apenas se as duas forem F</td></tr>
     </tbody>
   </table></div>
-  <p>A <strong>tabela-verdade</strong> lista todas as combinações de valores das proposições atômicas: com n delas, são <strong>2<sup>n</sup> linhas</strong>. Escolha um conectivo abaixo: a página mostra a tabela, a classificação e as formas normais (seção 3.8). A linha destacada é a combinação das chaves do circuito no topo.</p>
+  <p>A <strong>tabela-verdade</strong> lista todas as combinações de valores das proposições atômicas: com n delas, são <strong>2<sup>n</sup> linhas</strong>. Escolha um conectivo abaixo: a página mostra a tabela, a classificação e as formas normais (seção 3.8).</p>
   <div class="chips" id="chips"></div>
   <div class="ttbox">
     <div class="scroll"><table class="tt" id="tt"></table></div>
@@ -435,7 +427,7 @@ function renderTT(){
   const o=OPS[cur];
   chips.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
   tt.innerHTML=`<thead><tr><th>p</th><th>q</th><th>${o.s}</th></tr></thead><tbody>`+ROWS.map(([p,q])=>{
-    const r=o.f(p,q),hl=p===S.p&&q===S.q;
+    const r=o.f(p,q),hl=fasle.p&&q===S.q;
     return `<tr class="${hl?'hl':''}"><td class="${B(p)}">${B(p)}</td><td class="${B(q)}">${B(q)}</td><td class="${B(r)}">${B(r)}</td></tr>`}).join('')+'</tbody>';
   const vals=ROWS.map(([p,q])=>o.f(p,q));
   const cls=vals.every(x=>x)?'tautologia':vals.every(x=>!x)?'contradição':'contingência';
@@ -443,37 +435,9 @@ function renderTT(){
   const T=ROWS.filter(([p,q])=>o.f(p,q)).map(([p,q])=>'('+L(p,'p')+' ∧ '+L(q,'q')+')');
   const Fc=ROWS.filter(([p,q])=>!o.f(p,q)).map(([p,q])=>'('+L(!p,'p')+' ∨ '+L(!q,'q')+')');
   const fnd=T.length?T.join(' ∨ '):'não existe (contradição)',fnc=Fc.length?Fc.join(' ∧ '):'não há linhas F (tautologia)';
-  info.innerHTML=`<h4 style="margin:0 0 6px;font-size:18px">${o.n}</h4><p style="margin:0 0 8px">${o.d}</p><p style="margin:0 0 4px"><strong>FND</strong> (linhas V): <span class="mono">${fnd}</span></p><p style="margin:0 0 8px"><strong>FNC</strong> (linhas F): <span class="mono">${fnc}</span></p><p style="margin:0 0 8px">Em Python: <code>${o.py}</code></p><p class="small" style="margin:0">Classificação: ${cls}. Linha destacada: p = ${B(S.p)}, q = ${B(S.q)}.</p>`;
+  info.innerHTML=`<h4 style="margin:0 0 6px;font-size:18px">${o.n}</h4><p style="margin:0 0 8px">${o.d}</p><p style="margin:0 0 4px"><strong>FND</strong> (linhas V): <span class="mono">${fnd}</span></p><p style="margin:0 0 8px"><strong>FNC</strong> (linhas F): <span class="mono">${fnc}</span></p><p style="margin:0 0 8px">Em Python: <code>${o.py}</code></p><p class="small" style="margin:0">Classificação: ${cls}.</p>`;
 }
-/* circuito */
-const svg=document.getElementById('circ');
-const GY=[50,140,230],LAB=['p ∧ q','p ∨ q','¬p ∨ q'],SUB=['porta E','porta OU','≡ p → q'];
-const AND='M0,0 h22 a20,20 0 0 1 0,40 h-22 z',OR='M-4,0 q32,0 48,20 q-16,20 -48,20 q10,-20 0,-40 z';
-let h=`<text class="lbl" x="22" y="35">p</text><text class="lbl" x="22" y="290">q</text>
-<circle cx="44" cy="30" r="5" class="dot"/><circle cx="44" cy="285" r="5" class="dot"/>
-<path class="w" data-s="p" d="M44,30 H90 V242"/><path class="w" data-s="q" d="M44,285 H130 V78"/>`;
-GY.forEach((y,i)=>{
-  const a=y+12,b=y+28,inv=i===2;
-  h+=`<path class="w" data-s="${inv?'np':'p'}" d="M90,${a} H${inv?191:200}"/><circle cx="90" cy="${a}" r="4" class="dot"/>
-  <path class="w" data-s="q" d="M130,${b} H200"/><circle cx="130" cy="${b}" r="4" class="dot"/>
-  ${inv?`<circle cx="195" cy="${a}" r="4.5" class="g"/>`:''}
-  <path class="w" data-s="o${i}" d="M246,${y+20} H331"/>
-  <g transform="translate(202,${y})"><path class="g" d="${i===0?AND:OR}"/></g>
-  <circle class="lamp" data-s="o${i}" cx="346" cy="${y+20}" r="14"/>
-  <text class="lbl" x="368" y="${y+18}">${LAB[i]}</text><text class="sm" x="368" y="${y+34}">${SUB[i]}</text>`;
-});
-svg.innerHTML=h;
-const bp=document.getElementById('bp'),bq=document.getElementById('bq');
-function renderCirc(){
-  const v={p:S.p,q:S.q,np:!S.p,o0:S.p&&S.q,o1:S.p||S.q,o2:!S.p||S.q};
-  svg.querySelectorAll('[data-s]').forEach(el=>el.classList.toggle('on',!!v[el.dataset.s]));
-  bp.setAttribute('aria-pressed',S.p);bp.querySelector('span').textContent=B(S.p);
-  bq.setAttribute('aria-pressed',S.q);bq.querySelector('span').textContent=B(S.q);
-}
-function render(){renderCirc();renderTT()}
-bp.addEventListener('click',()=>{S.p=!S.p;render()});
-bq.addEventListener('click',()=>{S.q=!S.q;render()});
-render();
+function render(){renderTT()}
 
 /* vídeos: para trocar um vídeo, mude o id (o código depois de youtu.be/ ou de v=) */
 const V=[
