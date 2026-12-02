@@ -83,10 +83,18 @@ th{border-bottom:3px solid var(--ink);font-stretch:112%}
 .btn{font:700 16px Archivo,sans-serif;min-height:46px;padding:0 22px;border:0;background:var(--red);color:#fff;cursor:pointer}
 .ck{list-style:none;padding:0}.ck label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--red)}
 .ck input:checked+span{text-decoration:line-through;color:var(--mut)}
-.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border-top:1px solid var(--line)}
-.vids a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 8px 12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.vids a:hover b{color:var(--red)}.vids span{font:800 28px/1 Archivo;font-stretch:62%;color:var(--red)}
-.vids small{display:block;color:var(--mut)}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;margin:16px 0}
+.vid{border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column}
+.vid .fr{aspect-ratio:16/9;background:#000;position:relative}
+.vid .fr button{all:unset;cursor:pointer;position:absolute;inset:0;display:block}
+.vid .fr img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .fr i{position:absolute;inset:0;margin:auto;width:64px;height:44px;background:var(--red);border-radius:10px}
+.vid .fr i::after{content:"";position:absolute;left:26px;top:12px;border-left:16px solid #fff;border-block:10px solid transparent}
+.vid .fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid .in{padding:10px 14px 14px}
+.vid .in span{font:800 26px/1 Archivo,sans-serif;font-stretch:62%;color:var(--red);margin-right:8px}
+.vid .in b{font-size:15.5px}
+.vid .in small{display:block;color:var(--mut);margin-top:4px}
 .sub{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:0 0 8px;padding:10px 0;border-block:1px solid var(--line)}.sub a{color:var(--ink);text-decoration:none}.sub a:hover{color:var(--red)}
 .prec{counter-reset:k;list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;max-width:520px}.prec li{counter-increment:k;border:2px solid var(--ink);padding:8px 12px;font-weight:600}.prec li:nth-child(2){margin-inline-start:16px}.prec li:nth-child(3){margin-inline-start:32px}.prec li:nth-child(4){margin-inline-start:48px}.prec li:nth-child(5){margin-inline-start:64px;border-color:var(--red)}.prec li::before{content:counter(k) '. ';color:var(--red)}
 .ref li{margin-bottom:8px}
@@ -365,7 +373,7 @@ print(" ∨ ".join(fnd))   # (p ∧ q) ∨ (¬p ∧ q) ∨ (¬p ∧ ¬q)</code><
 
 <section class="sec" id="recursos"><div class="num">5<small>Recursos</small></div><div class="body">
   <h2>Videoaulas e leituras</h2>
-  <p>Cada link abre uma busca no YouTube sobre o tema. Antes de publicar, escolham um vídeo curto para cada item e troquem o link pelo endereço do vídeo.</p>
+  <p>Clique na miniatura para assistir aqui mesmo, ou em “Abrir no YouTube”.</p>
   <div class="vids" id="vids"></div>
   <h3>Para praticar</h3>
   <ul>
@@ -467,9 +475,28 @@ bp.addEventListener('click',()=>{S.p=!S.p;render()});
 bq.addEventListener('click',()=>{S.q=!S.q;render()});
 render();
 
-/* vídeos */
-const V=[['Proposições e princípios da lógica','proposição lógica princípios identidade terceiro excluído'],['Conectivos lógicos','conectivos lógicos negação conjunção disjunção'],['NAND e NOR: Sheffer e Peirce','barra de Sheffer flecha de Peirce lógica'],['Condicional, bicondicional e precedência','condicional bicondicional condição necessária suficiente'],['Montando tabelas-verdade','como fazer tabela verdade lógica'],['Tautologia, contradição e contingência','tautologia contradição contingência'],['Equivalências e leis de De Morgan','equivalências lógicas leis de De Morgan'],['Negação de todo, nenhum e algum','negação todo nenhum algum lógica quantificadores'],['Formas normais FND e FNC','forma normal disjuntiva conjuntiva tabela verdade'],['Princípio da dualidade','princípio da dualidade lógica proposicional'],['Regras de inferência e dedução natural','regras de inferência dedução modus ponens dilema construtivo'],['Prova por redução ao absurdo','redução ao absurdo lógica proposicional exemplo']];
-document.getElementById('vids').innerHTML=V.map(([t,q],i)=>`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span>${String(i+1)}</span><div><b>${t}</b><small>Buscar no YouTube</small></div></a>`).join('');
+/* vídeos: para trocar um vídeo, mude o id (o código depois de youtu.be/ ou de v=) */
+const V=[
+ {tema:'Proposições',titulo:'Raciocínio lógico: O que é uma proposição? (Profª Edna Mendes)',id:'tq3iWOj6Mfg'},
+ {tema:'Conectivos lógicos',titulo:'Lógica: conectivos lógicos',id:'i8jbzEWEOYk'},
+ {tema:'NAND e NOR',titulo:'Eletrônica Digital #64: Convertendo expressão lógica para NAND e NOR',id:'UJ9QGssoiZI'},
+ {tema:'Proposições e tabela-verdade',titulo:'Raciocínio lógico: proposições e tabela-verdade (Profª Angela Matemática)',id:'KXm8Hi-I_G0'},
+ {tema:'Tautologia, contradição e contingência',titulo:'Raciocínio lógico: tautologia, contradição e contingência',id:'_44lDwGhUhI'},
+ {tema:'Equivalências lógicas',titulo:'Lógica: equivalências lógicas',id:'KGAOeHyWefY'},
+ {tema:'Quantificadores e negações',titulo:'Quantificadores lógicos: todo, nenhum, existe, algum (Curso de RLM, aula 13)',id:'zr7vjCc6o3Y'},
+ {tema:'Formas normais',titulo:'Lógica proposicional: formas normais',id:'OkjFrBgN7OU'},
+ {tema:'Dualidade',titulo:'Lógica Matemática: princípio da dualidade',id:'lfk80KTPQIA'},
+ {tema:'Regras de inferência',titulo:'Regras de inferência: Raciocínio Lógico Matemático, ep. 14',id:'gW2LCneIycQ'},
+ {tema:'Prova por absurdo',titulo:'Técnicas de demonstração: demonstração por absurdo',id:'Osnf1LqYMx4'}
+];
+const vg=document.getElementById('vids');
+vg.innerHTML=V.map((v,i)=>`<div class="vid"><div class="fr"><button type="button" data-i="${i}" aria-label="Assistir: ${v.titulo}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"><i></i></button></div><div class="in"><span>${i+1}</span><b>${v.tema}</b><small>${v.titulo}</small><small><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Abrir no YouTube</a></small></div></div>`).join('');
+vg.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-i]');if(!b)return;
+  const v=V[+b.dataset.i];
+  if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+v.id,'_blank','noopener');return}
+  b.parentElement.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1" title="${v.titulo}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+});
 
 /* checklist */
 const CK=['Glossário com exemplos e contraexemplos','3 tabelas-verdade classificadas','FND e FNC de 2 fórmulas','Dual de uma equivalência','3 negações com todo, nenhum ou algum','2 deduções com as regras de inferência','1 prova por absurdo','Referências em ABNT'];
