@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebQuest · Lógica Matemática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: roteiro de estudo direto, de quadro de engenharia: definição, exemplo, exercício.
+   IDEA: a página se comporta como uma placa de circuito lógico com sua ficha técnica (tabela-verdade).
+   PICTURE: circuito interativo com portas E, OU e ¬p∨q; chaves p e q acendem lâmpadas e a tabela.
+   COLOUR and TYPE: branco, preto, vermelho-sinal #e4002b, um cinza; noite #0e0e0e. Archivo larga 800 + Archivo.
+   LAYOUT: margem esquerda rígida, numerais grandes pendurados numa coluna larga, régua grossa no topo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f1f1f1);--mut:light-dark(#5d5d5d,#a3a3a3);--line:light-dark(#d4d4d4,#2e2e2e);--soft:light-dark(#f3f3f3,#181818);--red:light-dark(#e4002b,#ff3355);--off:light-dark(#bdbdbd,#4a4a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:18px}h3{font-size:20px;margin:28px 0 8px}
+a{color:var(--red)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+code{background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--soft);border:1px solid var(--line);padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}pre code{background:none;padding:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-top:10px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px) 0;font-size:14px;color:var(--mut)}
+.top b{color:var(--ink);font-stretch:112%}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:18px;max-width:52ch;margin:18px 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut);border-top:3px solid var(--ink);padding-top:12px}
+.meta b{color:var(--ink);display:block}
+.board{border:3px solid var(--ink);background:var(--soft);padding:16px}
+.fig{position:relative;aspect-ratio:440/310}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sw{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}
+.sw button{font:700 16px Archivo,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:center}
+.sw button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.sw .hint{color:var(--mut)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{stroke:var(--off);stroke-width:3;fill:none;transition:stroke .2s}.w.on{stroke:var(--red)}
+.g{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+.lamp{fill:var(--bg);stroke:var(--ink);stroke-width:2.5;transition:fill .2s}.lamp.on{fill:var(--red);stroke:var(--red)}
+.lbl{font:700 15px Archivo,sans-serif;fill:var(--ink)}.sm{font:600 12px "JetBrains Mono",monospace;fill:var(--mut)}
+.dot{fill:var(--ink)}
+/* nav */
+nav.scroll{display:flex;gap:4px 22px;flex-wrap:nowrap;padding:12px max(5vw,16px);border-block:1px solid var(--line);font-size:15px;font-weight:600;background:var(--bg);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.scroll a:hover{color:var(--red)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+/* sections */
+.sec{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:clamp(16px,3vw,48px);border-top:3px solid var(--ink);padding-top:22px}
+.num{font:800 clamp(56px,8vw,104px)/.85 Archivo,sans-serif;font-stretch:62%;color:var(--red)}
+.num small{display:block;font:600 14px Archivo,sans-serif;color:var(--mut);margin-top:10px;font-stretch:100%}
+.body>p,.body>ul,.body>ol{max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:16px 0}
+.card{border:1px solid var(--line);padding:16px 18px;background:var(--bg)}
+.card h4{margin:0 0 6px;font-size:17px;font-stretch:112%}
+.card p{margin:0;font-size:15.5px}
+.note{border-left:4px solid var(--red);padding:8px 16px;background:var(--soft);margin:16px 0;max-width:76ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{border-bottom:3px solid var(--ink);font-stretch:112%}
+.tt td,.tt th{text-align:center;font-family:"JetBrains Mono",monospace}
+.tt tr.hl td{background:var(--red);color:#fff}
+.V{font-weight:700}.F{color:var(--mut)}
+.scroll{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chips button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ttbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.steps{list-style:none;padding:0;margin:0;max-width:none}
+.steps li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.steps .n{font:800 40px/1 Archivo,sans-serif;font-stretch:62%;color:var(--red)}
+.steps b{font-stretch:112%;font-size:17px}
+.role{font-size:14px;color:var(--mut)}
+.quiz fieldset{border:1px solid var(--line);padding:14px 18px;margin:0 0 14px}
+.quiz legend{font-weight:700;padding:0 6px}
+.quiz label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.quiz input{width:20px;height:20px;accent-color:var(--red)}
+.fb{font-size:15px;margin-top:6px}.fb.ok{color:light-dark(#0b7a3b,#5fd08d)}.fb.no{color:var(--red)}
+.btn{font:700 16px Archivo,sans-serif;min-height:46px;padding:0 22px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.ck{list-style:none;padding:0}.ck label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--red)}
+.ck input:checked+span{text-decoration:line-through;color:var(--mut)}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border-top:1px solid var(--line)}
+.vids a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 8px 12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.vids a:hover b{color:var(--red)}.vids span{font:800 28px/1 Archivo;font-stretch:62%;color:var(--red)}
+.vids small{display:block;color:var(--mut)}
+.sub{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:0 0 8px;padding:10px 0;border-block:1px solid var(--line)}.sub a{color:var(--ink);text-decoration:none}.sub a:hover{color:var(--red)}
+.prec{counter-reset:k;list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;max-width:520px}.prec li{counter-increment:k;border:2px solid var(--ink);padding:8px 12px;font-weight:600}.prec li:nth-child(2){margin-inline-start:16px}.prec li:nth-child(3){margin-inline-start:32px}.prec li:nth-child(4){margin-inline-start:48px}.prec li:nth-child(5){margin-inline-start:64px;border-color:var(--red)}.prec li::before{content:counter(k) '. ';color:var(--red)}
+.ref li{margin-bottom:8px}
+footer{border-top:10px solid var(--ink);font-size:14px;color:var(--mut)}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.hero,.ttbox{grid-template-columns:minmax(0,1fr)}.sec{grid-template-columns:minmax(0,1fr)}.num{font-size:64px}.num small{display:inline;margin-left:10px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}.steps li{grid-template-columns:44px minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="top"><b>Lógica Matemática</b><span>WebQuest · FATEC · Tecnologia em Ciência de Dados</span></div>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>Lógica Matemática: do V e F à demonstração</h1>
+    <p class="lead">Roteiro de estudo com as definições, os exemplos resolvidos e os exercícios da disciplina: proposições, conectivos (incluindo NAND e NOR), tabelas-verdade, equivalências, negações, formas normais, dualidade, regras de inferência e prova por absurdo.</p>
+    <div class="meta">
+      <div><b>Autoria</b>Nome do(a) aluno(a) 1 · Nome do(a) aluno(a) 2</div>
+      <div><b>Duração sugerida</b>3 semanas, em duplas</div>
+      <div><b>Público</b>1º semestre</div>
+    </div>
+  </div>
+  <figure class="board" style="margin:0">
+    <div class="fig"><svg id="circ" viewBox="0 0 440 310" role="img" aria-label="Circuito com as entradas p e q ligadas a três portas lógicas: E, OU e não-p OU q. As lâmpadas mostram o resultado de cada porta."></svg></div>
+    <div class="sw">
+      <button id="bp" aria-pressed="true">p = <span>V</span></button>
+      <button id="bq" aria-pressed="false">q = <span>F</span></button>
+      <span class="hint">Ligue e desligue as chaves.</span>
+    </div>
+  </figure>
+</div></header>
+
+<nav class="scroll" aria-label="Seções">
+  <a href="#introducao">Introdução</a><a href="#tarefa">Tarefa</a><a href="#conteudo">Conteúdo</a><a href="#processo">Processo</a><a href="#recursos">Recursos</a><a href="#teste">Autoteste</a><a href="#conclusao">Conclusão</a><a href="#referencias">Referências</a>
+</nav>
+
+<main class="band"><div class="wrap">
+
+<section class="sec" id="introducao"><div class="num">1<small>Introdução</small></div><div class="body">
+  <h2>A ciência do raciocínio correto</h2>
+  <p>A Lógica Matemática estuda a <strong>forma</strong> dos raciocínios: quando uma conclusão decorre de fato das premissas, independentemente do assunto. Ela substitui as frases da língua por símbolos, e assim permite calcular o valor de uma afirmação, comparar afirmações e provar resultados.</p>
+  <p>Para quem estuda Ciência de Dados, ela está em toda parte: cada filtro, cada <code>WHERE</code> de uma consulta SQL, cada condição de um <code>if</code> e cada divisão de uma árvore de decisão é uma proposição que vale V ou F.</p>
+  <div class="cards">
+    <div class="card"><h4>séc. IV a.C. · Aristóteles</h4><p>Sistematiza o silogismo, primeira teoria do raciocínio válido.</p></div>
+    <div class="card"><h4>1854 · George Boole</h4><p>Trata a lógica como álgebra, com valores 1 e 0.</p></div>
+    <div class="card"><h4>1879 · Gottlob Frege</h4><p>Cria a lógica de predicados, com quantificadores.</p></div>
+    <div class="card"><h4>1937 · Claude Shannon</h4><p>Aplica a álgebra de Boole aos circuitos elétricos, base do computador digital.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="tarefa"><div class="num">2<small>Tarefa</small></div><div class="body">
+  <h2>O que você vai produzir</h2>
+  <p>Um <strong>caderno de estudos</strong> (à mão ou digital), em dupla, com cinco partes:</p>
+  <div class="cards">
+    <div class="card"><h4>Glossário</h4><p>As definições da seção 3 com suas palavras, cada uma com um exemplo e um contraexemplo.</p></div>
+    <div class="card"><h4>Tabelas e classificação</h4><p>Três proposições compostas resolvidas (uma com três variáveis), com colunas intermediárias e classificação.</p></div>
+    <div class="card"><h4>Formas normais e dualidade</h4><p>A FND e a FNC de duas fórmulas, tiradas da tabela-verdade, e o dual de uma equivalência.</p></div>
+    <div class="card"><h4>Dedução</h4><p>Dois argumentos provados com as regras de inferência (citando as siglas) e um provado por absurdo.</p></div>
+    <div class="card"><h4>Negações</h4><p>Três frases com “todo”, “nenhum” ou “algum” negadas corretamente, e duas negações por De Morgan.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="conteudo"><div class="num">3<small>Conteúdo</small></div><div class="body">
+  <h2>Definições e exemplos</h2>
+  <nav class="sub" aria-label="Tópicos do conteúdo"><a href="#c1">Proposição</a><a href="#c2">Conectivos</a><a href="#c3">Condicional</a><a href="#c4">Precedência</a><a href="#c5">Classificação</a><a href="#c6">Equivalências</a><a href="#c7">Negações e quantificadores</a><a href="#c8">Formas normais</a><a href="#c9">Dualidade</a><a href="#c10">Regras de inferência</a><a href="#c11">Demonstração</a><a href="#c12">Lógica e código</a></nav>
+
+  <h3 id="c1">3.1 Proposição</h3>
+  <div class="note"><strong>Definição.</strong> Proposição é uma sentença declarativa completa que assume um, e apenas um, de dois valores lógicos: verdadeiro (V ou 1) ou falso (F ou 0).</div>
+  <div class="cards">
+    <div class="card"><h4>Identidade</h4><p>Se uma proposição é verdadeira, ela é verdadeira: p ≡ p.</p></div>
+    <div class="card"><h4>Não contradição</h4><p>Nenhuma proposição é verdadeira e falsa ao mesmo tempo.</p></div>
+    <div class="card"><h4>Terceiro excluído</h4><p>Ou é verdadeira ou é falsa, sem meio-termo.</p></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Sentença</th><th>É proposição?</th><th>Por quê</th></tr></thead>
+    <tbody>
+    <tr><td>“Brasília é a capital do Brasil.”</td><td>Sim (V)</td><td>Declarativa, valor definido</td></tr>
+    <tr><td>“7 é um número par.”</td><td>Sim (F)</td><td>Falsa, mas ainda é proposição</td></tr>
+    <tr><td>“Estude para a prova!”</td><td>Não</td><td>Ordem</td></tr>
+    <tr><td>“Que dia lindo!”</td><td>Não</td><td>Exclamativa</td></tr>
+    <tr><td>“Você gosta de lógica?”</td><td>Não</td><td>Pergunta</td></tr>
+    <tr><td>“x + 2 = 5”</td><td>Não</td><td>Sentença aberta: depende de x</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Simples</strong> (atômica) é a proposição que não contém outra; <strong>composta</strong> é a formada por proposições ligadas por conectivos. Usamos letras para as simples: p, q, r ou P, Q, R.</p>
+
+  <h3 id="c2">3.2 Conectivos e tabelas-verdade</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Símbolo</th><th>Nome</th><th>Leitura</th><th>Regra de ouro</th></tr></thead>
+    <tbody>
+    <tr><td class="mono">¬p ou ~p</td><td>Negação</td><td>não p</td><td>Inverte o valor lógico</td></tr>
+    <tr><td class="mono">p ∧ q</td><td>Conjunção</td><td>p e q</td><td>V apenas se as duas forem V</td></tr>
+    <tr><td class="mono">p ∨ q</td><td>Disjunção</td><td>p ou q</td><td>F apenas se as duas forem F</td></tr>
+    <tr><td class="mono">p ⊕ q</td><td>Disjunção exclusiva</td><td>ou p, ou q</td><td>V se exatamente uma for V</td></tr>
+    <tr><td class="mono">p → q</td><td>Condicional</td><td>se p, então q</td><td>F apenas em V → F</td></tr>
+    <tr><td class="mono">p ↔ q</td><td>Bicondicional</td><td>p se e somente se q</td><td>V quando as duas têm o mesmo valor</td></tr>
+    <tr><td class="mono">p ↑ q</td><td>Barra de Sheffer (NAND)</td><td>não ambos</td><td>F apenas se as duas forem V</td></tr>
+    <tr><td class="mono">p ↓ q</td><td>Flecha de Peirce (NOR)</td><td>nem p, nem q</td><td>V apenas se as duas forem F</td></tr>
+    </tbody>
+  </table></div>
+  <p>A <strong>tabela-verdade</strong> lista todas as combinações de valores das proposições atômicas: com n delas, são <strong>2<sup>n</sup> linhas</strong>. Escolha um conectivo abaixo: a página mostra a tabela, a classificação e as formas normais (seção 3.8). A linha destacada é a combinação das chaves do circuito no topo.</p>
+  <div class="chips" id="chips"></div>
+  <div class="ttbox">
+    <div class="scroll"><table class="tt" id="tt"></table></div>
+    <div id="ttinfo"></div>
+  </div>
+  <p><strong>NAND e NOR são universais:</strong> só com ↑ (ou só com ↓) é possível escrever qualquer fórmula. Ex.: ¬p ≡ p ↑ p, e p ∧ q ≡ (p ↑ q) ↑ (p ↑ q). Por isso são as portas mais usadas em circuitos. Pelas leis de De Morgan, p ↑ q ≡ ¬(p ∧ q) ≡ ¬p ∨ ¬q e p ↓ q ≡ ¬(p ∨ q) ≡ ¬p ∧ ¬q.</p>
+
+  <h3 id="c3">3.3 Condicional e bicondicional</h3>
+  <p>Em p → q, <strong>p é condição suficiente</strong> para q (ocorrer p garante q) e <strong>q é condição necessária</strong> para p (para ter p, é obrigatório ter q). As formas abaixo dizem todas a mesma coisa:</p>
+  <ul>
+    <li>Se p, então q · p implica q · p somente se q · q sempre que p · p é suficiente para q · q é necessário para p.</li>
+  </ul>
+  <p>O bicondicional p ↔ q diz que cada uma é suficiente e necessária para a outra: p ↔ q ≡ (p → q) ∧ (q → p).</p>
+  <div class="note"><strong>Cuidado.</strong> Dada p → q, a <strong>recíproca</strong> q → p e a <strong>inversa</strong> ¬p → ¬q <em>não</em> são equivalentes a ela. Só a <strong>contrapositiva</strong> ¬q → ¬p é. Ex.: “se é quadrado, é retângulo” é V; a recíproca “se é retângulo, é quadrado” é F.</div>
+
+  <h3 id="c4">3.4 Precedência (ordem de resolução)</h3>
+  <ol class="prec"><li>Parênteses mais internos ( )</li><li>Negação ¬</li><li>Conjunção, disjunção, NAND e NOR (∧, ∨, ↑, ↓)</li><li>Condicional →</li><li>Bicondicional ↔</li></ol>
+  <p class="small">Alguns livros dão ao ∧ prioridade sobre o ∨. Quando os dois aparecem juntos, use parênteses.</p>
+  <p><strong>Exemplo:</strong> em ¬(P ∧ Q) → R, resolve-se primeiro (P ∧ Q), depois a negação ¬(…), e por último o condicional … → R. Tabela de (p ∨ q) → ¬p, de dentro para fora:</p>
+  <div class="scroll"><table class="tt">
+    <thead><tr><th>p</th><th>q</th><th>p ∨ q</th><th>¬p</th><th>(p ∨ q) → ¬p</th></tr></thead>
+    <tbody>
+    <tr><td>V</td><td>V</td><td>V</td><td class="F">F</td><td class="F">F</td></tr>
+    <tr><td>V</td><td class="F">F</td><td>V</td><td class="F">F</td><td class="F">F</td></tr>
+    <tr><td class="F">F</td><td>V</td><td>V</td><td>V</td><td>V</td></tr>
+    <tr><td class="F">F</td><td class="F">F</td><td class="F">F</td><td>V</td><td>V</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="c5">3.5 Tautologia, contradição e contingência</h3>
+  <div class="cards">
+    <div class="card"><h4>Tautologia</h4><p>Resultado sempre V, quaisquer que sejam os valores das atômicas. Ex.: p ∨ ¬p.</p></div>
+    <div class="card"><h4>Contradição</h4><p>Resultado sempre F. Ex.: p ∧ ¬p.</p></div>
+    <div class="card"><h4>Contingência</h4><p>O resultado varia, com linhas V e linhas F. Ex.: (p ∨ q) → ¬p, acima.</p></div>
+  </div>
+
+  <h3 id="c6">3.6 Equivalências lógicas</h3>
+  <p>P e Q são <strong>equivalentes</strong> (P ≡ Q) quando têm a mesma tabela-verdade, isto é, quando P ↔ Q é tautologia. P <strong>implica logicamente</strong> Q (P ⇒ Q) quando P → Q é tautologia.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Propriedade</th><th>Equivalência</th></tr></thead>
+    <tbody>
+    <tr><td>Lei da implicação</td><td class="mono">p → q ≡ ¬p ∨ q</td></tr>
+    <tr><td>Contrapositiva</td><td class="mono">p → q ≡ ¬q → ¬p</td></tr>
+    <tr><td>Bicondicional</td><td class="mono">p ↔ q ≡ (p → q) ∧ (q → p)</td></tr>
+    <tr><td>Dupla negação</td><td class="mono">¬(¬p) ≡ p</td></tr>
+    <tr><td>Idempotência</td><td class="mono">p ∧ p ≡ p · p ∨ p ≡ p</td></tr>
+    <tr><td>Comutativa</td><td class="mono">p ∧ q ≡ q ∧ p · p ∨ q ≡ q ∨ p</td></tr>
+    <tr><td>Associativa</td><td class="mono">(p ∧ q) ∧ r ≡ p ∧ (q ∧ r)</td></tr>
+    <tr><td>Distributiva</td><td class="mono">p ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r)</td></tr>
+    <tr><td>Absorção</td><td class="mono">(p ∧ q) ∨ p ≡ p · (p ∨ q) ∧ p ≡ p</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="c7">3.7 Negações: De Morgan e quantificadores</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Original</th><th>Negação</th><th>Em português</th></tr></thead>
+    <tbody>
+    <tr><td class="mono">p ∧ q</td><td class="mono">¬p ∨ ¬q</td><td>“não p ou não q”</td></tr>
+    <tr><td class="mono">p ∨ q</td><td class="mono">¬p ∧ ¬q</td><td>“não p e não q”</td></tr>
+    <tr><td class="mono">p → q</td><td class="mono">p ∧ ¬q</td><td>“p e não q”: a negação de “se estudo, passo” é “estudo e não passo”</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Predicado</strong> é uma sentença aberta P(x) que vira proposição quando x recebe um valor do <strong>domínio</strong>. Os <strong>quantificadores</strong> fazem isso sem escolher um valor: ∀x P(x) (“todo x”) e ∃x P(x) (“existe x”, “algum x”). Para negar, troca-se o quantificador e nega-se o predicado: ¬∀x P(x) ≡ ∃x ¬P(x) e ¬∃x P(x) ≡ ∀x ¬P(x).</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Afirmação</th><th>Negação lógica</th><th>Erro comum</th></tr></thead>
+    <tbody>
+    <tr><td><strong>Todo</strong> A é B</td><td><strong>Algum</strong> A não é B</td><td>“Nenhum A é B”</td></tr>
+    <tr><td><strong>Nenhum</strong> A é B</td><td><strong>Algum</strong> A é B</td><td>“Todo A é B”</td></tr>
+    <tr><td><strong>Algum</strong> A é B</td><td><strong>Nenhum</strong> A é B (todo A não é B)</td><td>“Algum A não é B”</td></tr>
+    </tbody>
+  </table></div>
+  <p>A ordem dos quantificadores importa: nos inteiros, ∀x ∃y (y &gt; x) é V (sempre há um maior), mas ∃y ∀x (y &gt; x) é F (não existe o maior de todos).</p>
+
+  <h3 id="c8">3.8 Formas normais (FND e FNC)</h3>
+  <p>Uma fórmula está em <strong>forma normal</strong> quando usa apenas os conectivos ¬, ∧ e ∨, com a negação aplicada só às atômicas. Se ainda há → ou ↔, ela não está em forma normal (use p → q ≡ ¬p ∨ q para eliminar).</p>
+  <div class="cards">
+    <div class="card"><h4>FND: disjunção de conjunções</h4><p>(… ∧ …) ∨ (… ∧ …). “Soma de produtos”. Ex.: (p ∧ ¬q) ∨ (¬p ∧ r).</p></div>
+    <div class="card"><h4>FNC: conjunção de disjunções</h4><p>(… ∨ …) ∧ (… ∨ …). “Produto de somas”. Ex.: (p ∨ ¬q) ∧ (¬p ∨ r).</p></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Passo</th><th>FND</th><th>FNC</th></tr></thead>
+    <tbody>
+    <tr><td>1. Mapear</td><td>Linhas em que o resultado é <strong>V (1)</strong></td><td>Linhas em que o resultado é <strong>F (0)</strong></td></tr>
+    <tr><td>2. Traduzir a linha</td><td>Variável V fica como está; variável F é negada. Ligue com ∧</td><td>A lógica inverte: variável F fica; variável V é negada. Ligue com ∨</td></tr>
+    <tr><td>3. Unir</td><td>Junte os blocos com ∨</td><td>Junte os blocos com ∧</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><strong>Exemplo: p → q.</strong> A tabela é V nas linhas (V,V), (F,V) e (F,F), e F só em (V,F).<br>
+  FND: (p ∧ q) ∨ (¬p ∧ q) ∨ (¬p ∧ ¬q).<br>
+  FNC: a única linha F é p = V, q = F; nega-se p e mantém-se q: <strong>¬p ∨ q</strong>, que é a lei da implicação.<br>
+  Use o seletor da seção 3.2 para conferir a FND e a FNC de cada conectivo.</div>
+
+  <h3 id="c9">3.9 Princípio da dualidade</h3>
+  <p>O <strong>dual</strong> D(α) de uma fórmula α em forma normal é obtido trocando ∧ por ∨ e ∨ por ∧. As negações ficam exatamente onde estão. Propriedade: se α ≡ β, então D(α) ≡ D(β).</p>
+  <div class="cards">
+    <div class="card"><h4>Exemplo</h4><p>α = p ∧ (¬q ∨ r)<br>D(α) = p ∨ (¬q ∧ r)</p></div>
+    <div class="card"><h4>Uma equivalência gera outra</h4><p>De p ∧ (p ∨ q) ≡ p, a dualidade dá p ∨ (p ∧ q) ≡ p. As duas leis de De Morgan também são duais entre si.</p></div>
+  </div>
+
+  <h3 id="c10">3.10 Argumentos e regras de inferência</h3>
+  <p>Um <strong>argumento</strong> P<sub>1</sub>, …, P<sub>n</sub> ⊢ Q é <strong>válido</strong> quando a verdade conjunta das premissas garante a verdade da conclusão: é impossível ter todas as premissas V (1) e a conclusão F (0). Equivale a dizer que (P<sub>1</sub> ∧ … ∧ P<sub>n</sub>) → Q é tautologia. Validade depende da forma, não do assunto.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Regra (sigla)</th><th>Forma</th><th>Ideia</th></tr></thead>
+    <tbody>
+    <tr><td>Adição (Ad)</td><td class="mono">p ⊢ p ∨ q</td><td>Se tenho p, posso juntar um “ou” com qualquer coisa</td></tr>
+    <tr><td>Simplificação (Simp)</td><td class="mono">p ∧ q ⊢ p</td><td>De p e q juntos, fico com um</td></tr>
+    <tr><td>Conjunção (Conj)</td><td class="mono">p, q ⊢ p ∧ q</td><td>De p e q separados, uno com “e”</td></tr>
+    <tr><td>Modus ponens (MP)</td><td class="mono">p → q, p ⊢ q</td><td>Afirmando o antecedente</td></tr>
+    <tr><td>Modus tollens (MT)</td><td class="mono">p → q, ¬q ⊢ ¬p</td><td>Negando o consequente</td></tr>
+    <tr><td>Silogismo disjuntivo (SD)</td><td class="mono">p ∨ q, ¬p ⊢ q</td><td>Se é um ou outro, e não é o primeiro, sobra o segundo</td></tr>
+    <tr><td>Silogismo hipotético (SH)</td><td class="mono">p → q, q → r ⊢ p → r</td><td>Transitividade, efeito dominó</td></tr>
+    <tr><td>Absorção (Abs)</td><td class="mono">p → q ⊢ p → (p ∧ q)</td><td>O antecedente pode ser repetido no consequente</td></tr>
+    <tr><td>Dilema construtivo (DC)</td><td class="mono">p → q, r → s, p ∨ r ⊢ q ∨ s</td><td>Um dos antecedentes ocorre, então um dos consequentes ocorre</td></tr>
+    <tr><td>Dilema destrutivo (DD)</td><td class="mono">p → q, r → s, ¬q ∨ ¬s ⊢ ¬p ∨ ¬r</td><td>Um dos consequentes falha, então um dos antecedentes falha</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Falácias</strong> (formas inválidas): <em>afirmação do consequente</em> (p → q, q ⊢ p) e <em>negação do antecedente</em> (p → q, ¬p ⊢ ¬q). Ex.: “se chove, a rua molha; a rua está molhada; logo choveu” é falácia.</p>
+
+  <h3 id="c11">3.11 Métodos de demonstração</h3>
+  <p><strong>Prova direta (dedução natural):</strong> parte das premissas e aplica regras de inferência até chegar à conclusão, citando a regra e as linhas usadas em cada passo.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Linha</th><th>Fórmula</th><th>Justificativa</th></tr></thead>
+    <tbody>
+    <tr><td>1</td><td class="mono">p → q</td><td>Premissa</td></tr>
+    <tr><td>2</td><td class="mono">q → r</td><td>Premissa</td></tr>
+    <tr><td>3</td><td class="mono">¬r</td><td>Premissa</td></tr>
+    <tr><td>4</td><td class="mono">p → r</td><td>SH (1, 2)</td></tr>
+    <tr><td>5</td><td class="mono">¬p</td><td>MT (4, 3)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Logo, p → q, q → r, ¬r ⊢ ¬p é válido.</p>
+  <p><strong>Prova por absurdo (redução ao absurdo):</strong> para mostrar que H ⇒ T (a hipótese implica a tese), supõe-se o contrário e chega-se a algo impossível.</p>
+  <ol class="steps">
+    <li><span class="n">1</span><div><b>Suponha o pior.</b> Hipótese verdadeira (H = 1) e tese falsa (T = 0).</div></li>
+    <li><span class="n">2</span><div><b>Siga as pistas.</b> Deduza os valores que essa suposição força nas outras variáveis.</div></li>
+    <li><span class="n">3</span><div><b>Ache a colisão.</b> Uma mesma proposição forçada a ser 1 e 0 ao mesmo tempo.</div></li>
+    <li><span class="n">4</span><div><b>Conclua.</b> A suposição era impossível; logo a implicação original é tautologia e o argumento é válido.</div></li>
+  </ol>
+  <div class="note"><strong>Exemplo: provar que p → (p ∨ q) é tautologia.</strong><br>
+  1. Suponha p = 1 e p ∨ q = 0.<br>
+  2. Uma disjunção só vale 0 se os dois lados forem 0, então p = 0 e q = 0.<br>
+  3. No passo 1, p = 1; no passo 2, p = 0. Contradição.<br>
+  4. Logo, p → (p ∨ q) é tautologia (é a regra da Adição).</div>
+  <p><strong>Outras técnicas:</strong> a prova <strong>pela contrapositiva</strong> mostra ¬q → ¬p no lugar de p → q. A <strong>indução matemática</strong> prova P(n) para todo n ≥ n<sub>0</sub> em dois passos: base, P(n<sub>0</sub>); e passo indutivo, P(k) → P(k + 1). Ex.: 1 + 3 + … + (2n − 1) = n². Base: 1 = 1². Passo: k² + (2k + 1) = (k + 1)².</p>
+
+  <h3 id="c12">3.12 Da lógica ao código</h3>
+  <p>Em Python, <code>and</code>, <code>or</code> e <code>not</code> são ∧, ∨ e ¬; <code>all()</code> e <code>any()</code> fazem o papel de ∀ e ∃. O código abaixo gera a tabela-verdade e a FND de qualquer fórmula.</p>
+<pre><code>from itertools import product
+
+f = lambda p, q: (not p) or q          # p → q
+
+fnd = []
+for p, q in product([True, False], repeat=2):
+    print(p, q, f(p, q))
+    if f(p, q):
+        fnd.append(f"({'p' if p else '¬p'} ∧ {'q' if q else '¬q'})")
+print(" ∨ ".join(fnd))   # (p ∧ q) ∨ (¬p ∧ q) ∨ (¬p ∧ ¬q)</code></pre>
+</div></section>
+
+<section class="sec" id="processo"><div class="num">4<small>Processo</small></div><div class="body">
+  <h2>Seis etapas de estudo</h2>
+  <p>Em dupla, alternem dois papéis a cada etapa: um <strong>resolve</strong> e o outro <strong>confere</strong> e procura erros.</p>
+  <ol class="steps">
+    <li><span class="n">1</span><div><b>Proposições e conectivos.</b> Videoaulas 1 a 3. Escrevam 5 proposições e 5 sentenças que não são, e preencham de memória a tabela dos oito conectivos.</div></li>
+    <li><span class="n">2</span><div><b>Condicional e precedência.</b> Videoaula 4. Reescrevam três frases com “somente se”, “sempre que” e “é necessário” na forma p → q.</div></li>
+    <li><span class="n">3</span><div><b>Tabelas e classificação.</b> Videoaulas 5 e 6. Resolvam três proposições compostas e classifiquem cada uma.</div></li>
+    <li><span class="n">4</span><div><b>Equivalências e negações.</b> Videoaulas 7 e 8. Provem De Morgan por tabela e neguem frases com todo, nenhum e algum.</div></li>
+    <li><span class="n">5</span><div><b>Formas normais e dualidade.</b> Videoaula 9. Tirem a FND e a FNC de duas fórmulas e confiram com o seletor da seção 3.2.</div></li>
+    <li><span class="n">6</span><div><b>Dedução e absurdo.</b> Videoaulas 10 a 12. Provem dois argumentos com as 10 regras e um por absurdo.</div></li>
+  </ol>
+  <h3>Lista de verificação</h3>
+  <ul class="ck" id="ck"></ul>
+</div></section>
+
+<section class="sec" id="recursos"><div class="num">5<small>Recursos</small></div><div class="body">
+  <h2>Videoaulas e leituras</h2>
+  <p>Cada link abre uma busca no YouTube sobre o tema. Antes de publicar, escolham um vídeo curto para cada item e troquem o link pelo endereço do vídeo.</p>
+  <div class="vids" id="vids"></div>
+  <h3>Para praticar</h3>
+  <ul>
+    <li>Python: <code>itertools.product([True, False], repeat=3)</code> gera as 8 linhas de uma tabela com 3 variáveis.</li>
+    <li>Biblioteca Virtual da FATEC: os livros das Referências.</li>
+    <li>Listas de exercícios e slides do professor da disciplina.</li>
+  </ul>
+</div></section>
+
+<section class="sec" id="teste"><div class="num">6<small>Autoteste</small></div><div class="body">
+  <h2>Teste o que aprendeu</h2>
+  <p>Dez perguntas rápidas. Se errar mais de três, revise a seção 3.</p>
+  <form class="quiz" id="quiz"></form>
+  <button class="btn" type="button" id="qbtn">Corrigir</button>
+  <p id="qres" aria-live="polite" style="font-weight:700"></p>
+</div></section>
+
+<section class="sec" id="conclusao"><div class="num">7<small>Conclusão</small></div><div class="body">
+  <h2>O que você aprendeu</h2>
+  <p>A lógica deixa de ser uma lista de símbolos quando você percebe que cada filtro, consulta SQL e regra de modelo é uma proposição que pode ser testada. Quem domina conectivos, equivalências e quantificadores escreve código com menos erros e consegue explicar por que uma regra está certa.</p>
+  <p>Próximos passos: teoria dos conjuntos, álgebra booleana e circuitos, lógica fuzzy e a lógica de três valores do <code>NULL</code> no SQL.</p>
+</div></section>
+
+<section class="sec" id="referencias"><div class="num">8<small>Referências</small></div><div class="body">
+  <h2>Referências</h2>
+  <ul class="ref">
+    <li>ALENCAR FILHO, E. <strong>Iniciação à lógica matemática</strong>. São Paulo: Nobel, 2002.</li>
+    <li>GERSTING, J. L. <strong>Fundamentos matemáticos para a ciência da computação</strong>. 7. ed. Rio de Janeiro: LTC, 2017.</li>
+    <li>ROSEN, K. H. <strong>Matemática discreta e suas aplicações</strong>. 6. ed. São Paulo: McGraw-Hill, 2009.</li>
+    <li>SCHEINERMAN, E. R. <strong>Matemática discreta</strong>: uma introdução. 3. ed. São Paulo: Cengage Learning, 2015.</li>
+    <li>MORTARI, C. A. <strong>Introdução à lógica</strong>. São Paulo: Editora Unesp, 2001.</li>
+  </ul>
+  <p class="small">Confiram edição e ano no exemplar da biblioteca antes de entregar.</p>
+</div></section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">WebQuest de Lógica Matemática · FATEC · Ciência de Dados · 2026</div></footer>
+
+<script>
+{
+const S={p:true,q:false};
+const B=v=>v?'V':'F';
+const OPS=[
+ {s:'p ∧ q',n:'Conjunção (e)',f:(p,q)=>p&&q,py:'p and q',d:'V apenas se as duas forem V.'},
+ {s:'p ∨ q',n:'Disjunção (ou)',f:(p,q)=>p||q,py:'p or q',d:'F apenas se as duas forem F.'},
+ {s:'p ⊕ q',n:'Disjunção exclusiva',f:(p,q)=>p!==q,py:'p != q',d:'V se exatamente uma for V.'},
+ {s:'p → q',n:'Condicional',f:(p,q)=>!p||q,py:'(not p) or q',d:'F apenas quando p é V e q é F.'},
+ {s:'p ↔ q',n:'Bicondicional',f:(p,q)=>p===q,py:'p == q',d:'V quando p e q têm o mesmo valor.'},
+ {s:'p ↑ q',n:'Barra de Sheffer (NAND)',f:(p,q)=>!(p&&q),py:'not (p and q)',d:'F apenas se as duas forem V. Equivale a ¬p ∨ ¬q.'},
+ {s:'p ↓ q',n:'Flecha de Peirce (NOR)',f:(p,q)=>!(p||q),py:'not (p or q)',d:'V apenas se as duas forem F. Equivale a ¬p ∧ ¬q.'}
+];
+let cur=0;
+const chips=document.getElementById('chips'),tt=document.getElementById('tt'),info=document.getElementById('ttinfo');
+chips.innerHTML=OPS.map((o,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${o.s}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;render()});
+const ROWS=[[true,true],[true,false],[false,true],[false,false]];
+function renderTT(){
+  const o=OPS[cur];
+  chips.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+  tt.innerHTML=`<thead><tr><th>p</th><th>q</th><th>${o.s}</th></tr></thead><tbody>`+ROWS.map(([p,q])=>{
+    const r=o.f(p,q),hl=p===S.p&&q===S.q;
+    return `<tr class="${hl?'hl':''}"><td class="${B(p)}">${B(p)}</td><td class="${B(q)}">${B(q)}</td><td class="${B(r)}">${B(r)}</td></tr>`}).join('')+'</tbody>';
+  const vals=ROWS.map(([p,q])=>o.f(p,q));
+  const cls=vals.every(x=>x)?'tautologia':vals.every(x=>!x)?'contradição':'contingência';
+  const L=(v,x)=>v?x:'¬'+x;
+  const T=ROWS.filter(([p,q])=>o.f(p,q)).map(([p,q])=>'('+L(p,'p')+' ∧ '+L(q,'q')+')');
+  const Fc=ROWS.filter(([p,q])=>!o.f(p,q)).map(([p,q])=>'('+L(!p,'p')+' ∨ '+L(!q,'q')+')');
+  const fnd=T.length?T.join(' ∨ '):'não existe (contradição)',fnc=Fc.length?Fc.join(' ∧ '):'não há linhas F (tautologia)';
+  info.innerHTML=`<h4 style="margin:0 0 6px;font-size:18px">${o.n}</h4><p style="margin:0 0 8px">${o.d}</p><p style="margin:0 0 4px"><strong>FND</strong> (linhas V): <span class="mono">${fnd}</span></p><p style="margin:0 0 8px"><strong>FNC</strong> (linhas F): <span class="mono">${fnc}</span></p><p style="margin:0 0 8px">Em Python: <code>${o.py}</code></p><p class="small" style="margin:0">Classificação: ${cls}. Linha destacada: p = ${B(S.p)}, q = ${B(S.q)}.</p>`;
+}
+/* circuito */
+const svg=document.getElementById('circ');
+const GY=[50,140,230],LAB=['p ∧ q','p ∨ q','¬p ∨ q'],SUB=['porta E','porta OU','≡ p → q'];
+const AND='M0,0 h22 a20,20 0 0 1 0,40 h-22 z',OR='M-4,0 q32,0 48,20 q-16,20 -48,20 q10,-20 0,-40 z';
+let h=`<text class="lbl" x="22" y="35">p</text><text class="lbl" x="22" y="290">q</text>
+<circle cx="44" cy="30" r="5" class="dot"/><circle cx="44" cy="285" r="5" class="dot"/>
+<path class="w" data-s="p" d="M44,30 H90 V242"/><path class="w" data-s="q" d="M44,285 H130 V78"/>`;
+GY.forEach((y,i)=>{
+  const a=y+12,b=y+28,inv=i===2;
+  h+=`<path class="w" data-s="${inv?'np':'p'}" d="M90,${a} H${inv?191:200}"/><circle cx="90" cy="${a}" r="4" class="dot"/>
+  <path class="w" data-s="q" d="M130,${b} H200"/><circle cx="130" cy="${b}" r="4" class="dot"/>
+  ${inv?`<circle cx="195" cy="${a}" r="4.5" class="g"/>`:''}
+  <path class="w" data-s="o${i}" d="M246,${y+20} H331"/>
+  <g transform="translate(202,${y})"><path class="g" d="${i===0?AND:OR}"/></g>
+  <circle class="lamp" data-s="o${i}" cx="346" cy="${y+20}" r="14"/>
+  <text class="lbl" x="368" y="${y+18}">${LAB[i]}</text><text class="sm" x="368" y="${y+34}">${SUB[i]}</text>`;
+});
+svg.innerHTML=h;
+const bp=document.getElementById('bp'),bq=document.getElementById('bq');
+function renderCirc(){
+  const v={p:S.p,q:S.q,np:!S.p,o0:S.p&&S.q,o1:S.p||S.q,o2:!S.p||S.q};
+  svg.querySelectorAll('[data-s]').forEach(el=>el.classList.toggle('on',!!v[el.dataset.s]));
+  bp.setAttribute('aria-pressed',S.p);bp.querySelector('span').textContent=B(S.p);
+  bq.setAttribute('aria-pressed',S.q);bq.querySelector('span').textContent=B(S.q);
+}
+function render(){renderCirc();renderTT()}
+bp.addEventListener('click',()=>{S.p=!S.p;render()});
+bq.addEventListener('click',()=>{S.q=!S.q;render()});
+render();
+
+/* vídeos */
+const V=[['Proposições e princípios da lógica','proposição lógica princípios identidade terceiro excluído'],['Conectivos lógicos','conectivos lógicos negação conjunção disjunção'],['NAND e NOR: Sheffer e Peirce','barra de Sheffer flecha de Peirce lógica'],['Condicional, bicondicional e precedência','condicional bicondicional condição necessária suficiente'],['Montando tabelas-verdade','como fazer tabela verdade lógica'],['Tautologia, contradição e contingência','tautologia contradição contingência'],['Equivalências e leis de De Morgan','equivalências lógicas leis de De Morgan'],['Negação de todo, nenhum e algum','negação todo nenhum algum lógica quantificadores'],['Formas normais FND e FNC','forma normal disjuntiva conjuntiva tabela verdade'],['Princípio da dualidade','princípio da dualidade lógica proposicional'],['Regras de inferência e dedução natural','regras de inferência dedução modus ponens dilema construtivo'],['Prova por redução ao absurdo','redução ao absurdo lógica proposicional exemplo']];
+document.getElementById('vids').innerHTML=V.map(([t,q],i)=>`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span>${String(i+1)}</span><div><b>${t}</b><small>Buscar no YouTube</small></div></a>`).join('');
+
+/* checklist */
+const CK=['Glossário com exemplos e contraexemplos','3 tabelas-verdade classificadas','FND e FNC de 2 fórmulas','Dual de uma equivalência','3 negações com todo, nenhum ou algum','2 deduções com as regras de inferência','1 prova por absurdo','Referências em ABNT'];
+let saved={};try{saved=JSON.parse(localStorage.getItem('opv-ck')||'{}')}catch(e){}
+const ck=document.getElementById('ck');
+ck.innerHTML=CK.map((t,i)=>`<li><label><input type="checkbox" id="ck${i}" ${saved[i]?'checked':''}><span>${t}</span></label></li>`).join('');
+ck.addEventListener('change',e=>{saved[e.target.id.slice(2)]=e.target.checked;try{localStorage.setItem('opv-ck',JSON.stringify(saved))}catch(err){}});
+
+/* quiz */
+const Q=[
+ {q:'Qual destas é uma proposição?',o:['Feche o notebook.','x + 3 = 10','O Python foi lançado em 1991.','Que horas são?'],a:2,e:'É declarativa e tem valor lógico definido. As outras são ordem, sentença aberta e pergunta.'},
+ {q:'Quando p → q é falsa?',o:['p V e q V','p V e q F','p F e q V','p F e q F'],a:1,e:'O condicional só é F em V → F.'},
+ {q:'Em “p somente se q”, q é:',o:['Condição suficiente para p','Condição necessária para p','Equivalente a p','A negação de p'],a:1,e:'“p somente se q” é p → q: q é necessária para p.'},
+ {q:'p ↑ q (barra de Sheffer) é falsa quando:',o:['As duas são F','Só p é V','Só q é V','As duas são V'],a:3,e:'NAND é ¬(p ∧ q): só é F quando p e q são V.'},
+ {q:'A negação de “Nenhum aluno faltou” é:',o:['Todo aluno faltou','Algum aluno faltou','Algum aluno não faltou','Nenhum aluno compareceu'],a:1,e:'A negação de “nenhum A é B” é “algum A é B”.'},
+ {q:'Qual fórmula está na forma normal conjuntiva?',o:['(p → q) ∧ r','(p ∨ ¬q) ∧ (¬p ∨ r)','(p ∧ q) ∨ ¬r','p ↔ q'],a:1,e:'É conjunção de disjunções, só com ¬, ∧ e ∨. A terceira é FND.'},
+ {q:'O dual de p ∧ (¬q ∨ r) é:',o:['¬p ∨ (q ∧ ¬r)','p ∨ (¬q ∧ r)','p ∧ (q ∨ ¬r)','¬p ∧ (¬q ∨ r)'],a:1,e:'Troca-se ∧ por ∨ e vice-versa; as negações ficam onde estão.'},
+ {q:'De p → q, r → s e p ∨ r conclui-se q ∨ s. Que regra é essa?',o:['Dilema destrutivo','Silogismo hipotético','Dilema construtivo','Absorção'],a:2,e:'Dilema construtivo (DC).'},
+ {q:'Na prova por absurdo de H ⇒ T, a suposição inicial é:',o:['H = 1 e T = 1','H = 0 e T = 0','H = 1 e T = 0','H = 0 e T = 1'],a:2,e:'Supõe-se o único caso que torna a implicação falsa e busca-se uma contradição.'},
+ {q:'“Se chove, a rua molha. A rua está molhada. Logo, choveu.” Este argumento é:',o:['Válido (MP)','Válido (MT)','Inválido (afirmação do consequente)','Uma tautologia'],a:2,e:'De p → q e q não se conclui p.'}
+];
+const qz=document.getElementById('quiz');
+qz.innerHTML=Q.map((x,i)=>`<fieldset><legend>${i+1}. ${x.q}</legend>${x.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')}<div class="fb" id="fb${i}"></div></fieldset>`).join('');
+document.getElementById('qbtn').addEventListener('click',()=>{
+  let n=0;
+  Q.forEach((x,i)=>{const s=qz.querySelector(`input[name=q${i}]:checked`),fb=document.getElementById('fb'+i);
+    if(!s){fb.className='fb no';fb.textContent='Sem resposta. '+x.e;return}
+    const ok=+s.value===x.a;if(ok)n++;fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Certo. ':'Errado. ')+x.e});
+  document.getElementById('qres').textContent=`Você acertou ${n} de ${Q.length}.`;
+});
+}
+</script>
+</body>
+</html>
